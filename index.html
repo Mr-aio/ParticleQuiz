@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>助詞クイズ — Japanese Particle Quiz</title>
+<meta name="description" content="A quick quiz game: match Japanese particles to their grammatical function.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F6F4EE;
+    --card: #FFFFFF;
+    --ink: #22242A;
+    --ink-soft: #6B6E78;
+    --indigo: #2E4A6B;
+    --indigo-deep: #1E3752;
+    --indigo-wash: #E8EDF4;
+    --moss: #3F7048;
+    --moss-wash: #E9F1E9;
+    --vermilion: #B5432E;
+    --vermilion-wash: #F7E9E5;
+    --line: #DDD9CE;
+    --radius: 10px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #14161C;
+      --card: #1D2027;
+      --ink: #E8E6DF;
+      --ink-soft: #9A9DA6;
+      --indigo: #7FA3CC;
+      --indigo-deep: #A8C4E4;
+      --indigo-wash: #232C3A;
+      --moss: #8DBB92;
+      --moss-wash: #21301F;
+      --vermilion: #E08A76;
+      --vermilion-wash: #3A241E;
+      --line: #33363E;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Zen Kaku Gothic New', system-ui, sans-serif;
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 48px;
+  }
+  main { width: 100%; max-width: 460px; }
+  header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+  }
+  header h1 {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  header .sub { font-size: 12px; color: var(--ink-soft); letter-spacing: 0.08em; text-transform: uppercase; }
+  .meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-bottom: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  .stage {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 28px 20px 24px;
+    text-align: center;
+    position: relative;
+    margin-bottom: 14px;
+  }
+  .stage::before {
+    content: "助詞";
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    writing-mode: vertical-rl;
+    font-family: 'Shippori Mincho', serif;
+    font-size: 12px;
+    letter-spacing: 0.4em;
+    color: var(--ink-soft);
+    opacity: 0.55;
+  }
+  .glyph {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 76px;
+    font-weight: 500;
+    line-height: 1.1;
+    color: var(--indigo-deep);
+  }
+  .romaji { font-size: 14px; color: var(--ink-soft); letter-spacing: 0.15em; margin-top: 2px; }
+  .options { display: grid; gap: 8px; }
+  .options button {
+    font: inherit;
+    font-size: 15px;
+    text-align: left;
+    padding: 12px 14px;
+    background: var(--card);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, transform 0.06s;
+    line-height: 1.4;
+  }
+  .options button:hover:not(:disabled) { border-color: var(--indigo); background: var(--indigo-wash); }
+  .options button:active:not(:disabled) { transform: scale(0.985); }
+  .options button:focus-visible { outline: 2px solid var(--indigo); outline-offset: 2px; }
+  .options button:disabled { cursor: default; }
+  .options button.correct { background: var(--moss-wash); border-color: var(--moss); color: var(--moss); font-weight: 500; }
+  .options button.wrong { background: var(--vermilion-wash); border-color: var(--vermilion); color: var(--vermilion); }
+  .feedback { min-height: 52px; font-size: 14px; padding: 10px 2px; }
+  .feedback .verdict { font-weight: 700; }
+  .feedback .verdict.good { color: var(--moss); }
+  .feedback .verdict.bad { color: var(--vermilion); }
+  .feedback .hint { color: var(--ink-soft); }
+  .primary {
+    font: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    width: 100%;
+    padding: 12px;
+    background: var(--indigo);
+    color: var(--paper);
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: filter 0.15s, transform 0.06s;
+  }
+  @media (prefers-color-scheme: dark) { .primary { color: #14161C; } }
+  .primary:hover { filter: brightness(1.08); }
+  .primary:active { transform: scale(0.985); }
+  .primary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .ghost {
+    font: inherit; font-size: 14px; width: 100%; padding: 11px;
+    background: transparent; color: var(--ink); border: 1px solid var(--line);
+    border-radius: var(--radius); cursor: pointer; margin-top: 8px;
+  }
+  .ghost:hover { border-color: var(--ink-soft); }
+  .hidden { display: none !important; }
+  .results { text-align: center; padding: 8px 0 4px; }
+  .results .big {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 40px; font-weight: 700; color: var(--indigo-deep);
+    font-variant-numeric: tabular-nums;
+  }
+  .results .msg { font-size: 14px; color: var(--ink-soft); margin: 6px 0 4px; }
+  .results .best { font-size: 12px; color: var(--ink-soft); margin-bottom: 16px; }
+  .misslist {
+    text-align: left; margin: 0 0 16px; padding: 0; list-style: none;
+    border-top: 1px solid var(--line);
+  }
+  .misslist li {
+    display: flex; gap: 12px; align-items: baseline;
+    padding: 10px 2px; border-bottom: 1px solid var(--line); font-size: 14px;
+  }
+  .misslist .mp { font-family: 'Shippori Mincho', serif; font-size: 22px; color: var(--vermilion); min-width: 44px; }
+  footer { margin-top: auto; padding-top: 32px; font-size: 12px; color: var(--ink-soft); }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>助詞クイズ</h1>
+    <span class="sub">Particle quiz</span>
+  </header>
+
+  <div class="meta">
+    <span id="progress">Question 1 of 12</span>
+    <span><span id="streak">0</span> streak · <span id="score">0</span> pts</span>
+  </div>
+
+  <div class="stage">
+    <div class="glyph" id="particle">は</div>
+    <div class="romaji" id="romaji">wa</div>
+  </div>
+
+  <div class="options" id="options"></div>
+  <div class="feedback" id="feedback" aria-live="polite"></div>
+  <button class="primary hidden" id="nextBtn">Next question</button>
+
+  <div class="results hidden" id="results">
+    <div class="big" id="finalScore"></div>
+    <div class="msg" id="finalMsg"></div>
+    <div class="best" id="bestScore"></div>
+    <ul class="misslist" id="missList"></ul>
+    <button class="primary" id="againBtn">Play again</button>
+  </div>
+
+  <footer>Tap the function each particle serves. Streaks earn bonus points.</footer>
+</main>
+
+<script>
+const QUESTIONS = [
+  {p:"は", r:"wa", fn:"Marks the topic of the sentence", hint:"Sets what the sentence is about — old or known information."},
+  {p:"が", r:"ga", fn:"Marks the grammatical subject", hint:"Identifies who or what does the action — often new information."},
+  {p:"を", r:"o", fn:"Marks the direct object", hint:"The thing the verb acts on."},
+  {p:"に", r:"ni", fn:"Marks a destination, time, or target", hint:"Points at a specific place, time, or recipient."},
+  {p:"で", r:"de", fn:"Marks the location or means of an action", hint:"Where something happens, or the tool used to do it."},
+  {p:"へ", r:"e", fn:"Marks direction of movement", hint:"Toward a place — emphasizes the direction itself."},
+  {p:"と", r:"to", fn:"Means “and” or “together with”", hint:"Joins nouns exhaustively, or marks a companion."},
+  {p:"から", r:"kara", fn:"Marks a starting point (“from”)", hint:"Origin in space or time; also “because.”"},
+  {p:"まで", r:"made", fn:"Marks an endpoint (“until / up to”)", hint:"The limit in space or time."},
+  {p:"の", r:"no", fn:"Shows possession or connects nouns", hint:"Like English ’s — links one noun to another."},
+  {p:"も", r:"mo", fn:"Means “also / too”", hint:"Replaces は or が to add “as well.”"},
+  {p:"か", r:"ka", fn:"Turns a sentence into a question", hint:"Sentence-final question marker; also “or” between nouns."}
+];
+
+let order = [], idx = 0, score = 0, streak = 0, answered = false, missed = [];
+const $ = id => document.getElementById(id);
+
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+function start(){
+  order = shuffle([...QUESTIONS]);
+  idx = 0; score = 0; streak = 0; missed = [];
+  $('results').classList.add('hidden');
+  $('options').classList.remove('hidden');
+  $('feedback').classList.remove('hidden');
+  render();
+}
+
+function render(){
+  answered = false;
+  const q = order[idx];
+  $('progress').textContent = `Question ${idx+1} of ${order.length}`;
+  $('streak').textContent = streak;
+  $('score').textContent = score;
+  $('particle').textContent = q.p;
+  $('romaji').textContent = q.r;
+  $('feedback').innerHTML = '';
+  $('nextBtn').classList.add('hidden');
+
+  const wrong = shuffle(QUESTIONS.filter(x => x.p !== q.p)).slice(0,3).map(x => x.fn);
+  const opts = shuffle([q.fn, ...wrong]);
+  const box = $('options');
+  box.innerHTML = '';
+  opts.forEach(fn => {
+    const b = document.createElement('button');
+    b.textContent = fn;
+    b.onclick = () => answer(b, fn, q);
+    box.appendChild(b);
+  });
+}
+
+function answer(btn, fn, q){
+  if(answered) return;
+  answered = true;
+  const buttons = $('options').querySelectorAll('button');
+  buttons.forEach(b => {
+    b.disabled = true;
+    if(b.textContent === q.fn) b.classList.add('correct');
+  });
+  if(fn === q.fn){
+    streak++;
+    score += 10 + Math.min(streak-1, 5) * 2;
+    $('feedback').innerHTML = `<span class="verdict good">正解！</span> <span class="hint">${q.hint}</span>`;
+  } else {
+    streak = 0;
+    missed.push(q);
+    btn.classList.add('wrong');
+    $('feedback').innerHTML = `<span class="verdict bad">残念…</span> <span class="hint">${q.p} — ${q.hint}</span>`;
+  }
+  $('streak').textContent = streak;
+  $('score').textContent = score;
+  $('nextBtn').classList.remove('hidden');
+  $('nextBtn').focus();
+}
+
+$('nextBtn').onclick = () => {
+  idx++;
+  if(idx >= order.length){ finish(); } else { render(); }
+};
+
+function finish(){
+  $('options').classList.add('hidden');
+  $('feedback').classList.add('hidden');
+  $('nextBtn').classList.add('hidden');
+  $('particle').textContent = '完了';
+  $('romaji').textContent = 'kanryō — done!';
+  $('progress').textContent = 'Finished';
+
+  $('finalScore').textContent = `${score} pts`;
+  const right = order.length - missed.length;
+  const pct = right / order.length;
+  let msg;
+  if(pct === 1) msg = 'Perfect run — particle master!';
+  else if(pct >= 0.75) msg = `${right} of ${order.length} — strong showing.`;
+  else if(pct >= 0.5) msg = `${right} of ${order.length} — good start.`;
+  else msg = `${right} of ${order.length} — keep at it!`;
+  $('finalMsg').textContent = msg;
+
+  let best = 0;
+  try {
+    best = parseInt(localStorage.getItem('joshi-best') || '0', 10);
+    if(score > best){ best = score; localStorage.setItem('joshi-best', String(best)); }
+  } catch(e){}
+  $('bestScore').textContent = best ? `Best score: ${best} pts` : '';
+
+  const list = $('missList');
+  list.innerHTML = '';
+  missed.forEach(q => {
+    const li = document.createElement('li');
+    li.innerHTML = `<span class="mp">${q.p}</span><span><strong>${q.fn}.</strong> <span style="color:var(--ink-soft)">${q.hint}</span></span>`;
+    list.appendChild(li);
+  });
+  $('results').classList.remove('hidden');
+  $('againBtn').focus();
+}
+
+$('againBtn').onclick = start;
+start();
+</script>
+</body>
+</html>
