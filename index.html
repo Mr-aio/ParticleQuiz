@@ -271,12 +271,12 @@ function answer(btn, fn, q){
   if(fn === q.fn){
     streak++;
     score += 10 + Math.min(streak-1, 5) * 2;
-    $('feedback').innerHTML = `<span class="verdict good">正解！</span> <span class="hint">${q.hint}</span>`;
+    $('feedback').innerHTML = `<span class="verdict good">Correct！</span> <span class="hint">${q.hint}</span>`;
   } else {
     streak = 0;
     missed.push(q);
     btn.classList.add('wrong');
-    $('feedback').innerHTML = `<span class="verdict bad">残念…</span> <span class="hint">${q.p} — ${q.hint}</span>`;
+    $('feedback').innerHTML = `<span class="verdict bad">Not quite…</span> <span class="hint">${q.p} — ${q.hint}</span>`;
   }
   $('streak').textContent = streak;
   $('score').textContent = score;
